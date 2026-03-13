@@ -1,3 +1,5 @@
+import java.util.HashMap;
+
 abstract class Room {
 
     int beds;
@@ -38,6 +40,36 @@ class SuiteRoom extends Room {
     }
 }
 
+/* Centralized Inventory Class */
+class RoomInventory {
+
+    private HashMap<String, Integer> inventory;
+
+    RoomInventory() {
+        inventory = new HashMap<>();
+
+        inventory.put("Single", 5);
+        inventory.put("Double", 3);
+        inventory.put("Suite", 2);
+    }
+
+    int getAvailability(String roomType) {
+        return inventory.get(roomType);
+    }
+
+    void updateAvailability(String roomType, int count) {
+        inventory.put(roomType, count);
+    }
+
+    void displayInventory() {
+        System.out.println("\n--- Current Inventory ---");
+
+        for(String room : inventory.keySet()){
+            System.out.println(room + " Rooms Available: " + inventory.get(room));
+        }
+    }
+}
+
 public class BookMyStay {
 
     public static void main(String[] args){
@@ -46,27 +78,28 @@ public class BookMyStay {
         System.out.println("Version: 1.0");
         System.out.println("System initialized successfully.\n");
 
-
+        // Creating room objects
         Room single = new SingleRoom();
         Room doubleRoom = new DoubleRoom();
         Room suite = new SuiteRoom();
 
-        // Availability using int variables
-        int singleAvailable = 5;
-        int doubleAvailable = 3;
-        int suiteAvailable = 2;
+        // Creating centralized inventory
+        RoomInventory inventory = new RoomInventory();
 
         System.out.println("----- Single Room -----");
         single.displayDetails();
-        System.out.println("Available: " + singleAvailable);
+        System.out.println("Available: " + inventory.getAvailability("Single"));
 
         System.out.println("\n----- Double Room -----");
         doubleRoom.displayDetails();
-        System.out.println("Available: " + doubleAvailable);
+        System.out.println("Available: " + inventory.getAvailability("Double"));
 
         System.out.println("\n----- Suite Room -----");
         suite.displayDetails();
-        System.out.println("Available: " + suiteAvailable);
+        System.out.println("Available: " + inventory.getAvailability("Suite"));
+
+        // Display all inventory
+        inventory.displayInventory();
 
         System.out.println("\nApplication Terminated.");
     }
