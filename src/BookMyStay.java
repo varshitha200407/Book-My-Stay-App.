@@ -1,106 +1,168 @@
-import java.util.HashMap;
+import java.util.*;
 
+/**
+ * Abstract Room class representing common properties of all rooms.
+ *
+ * @author Student
+ * @version 4.0
+ */
 abstract class Room {
 
-    int beds;
-    int size;
-    int price;
+    protected String roomType;
+    protected int numberOfBeds;
+    protected int size;
+    protected double price;
 
-    Room(int beds, int size, int price) {
-        this.beds = beds;
+    public Room(String roomType, int numberOfBeds, int size, double price) {
+        this.roomType = roomType;
+        this.numberOfBeds = numberOfBeds;
         this.size = size;
         this.price = price;
     }
 
-    void displayDetails() {
-        System.out.println("Beds: " + beds);
+    public void displayRoomDetails() {
+        System.out.println("Room Type: " + roomType);
+        System.out.println("Beds: " + numberOfBeds);
         System.out.println("Size: " + size + " sq.ft");
-        System.out.println("Price: $" + price);
+        System.out.println("Price per Night: $" + price);
     }
 }
 
+/**
+ * Represents Single Room
+ *
+ * @version 4.0
+ */
 class SingleRoom extends Room {
 
-    SingleRoom() {
-        super(1, 200, 100);
+    public SingleRoom() {
+        super("Single Room", 1, 200, 100.0);
     }
 }
 
+/**
+ * Represents Double Room
+ *
+ * @version 4.0
+ */
 class DoubleRoom extends Room {
 
-    DoubleRoom() {
-        super(2, 350, 180);
+    public DoubleRoom() {
+        super("Double Room", 2, 350, 180.0);
     }
 }
 
+/**
+ * Represents Suite Room
+ *
+ * @version 4.0
+ */
 class SuiteRoom extends Room {
 
-    SuiteRoom() {
-        super(3, 600, 350);
+    public SuiteRoom() {
+        super("Suite Room", 3, 500, 300.0);
     }
 }
 
-/* Centralized Inventory Class */
+/**
+ * RoomInventory manages centralized room availability using HashMap.
+ *
+ * @version 4.0
+ */
 class RoomInventory {
 
-    private HashMap<String, Integer> inventory;
+    private Map<String, Integer> inventory;
 
-    RoomInventory() {
+    public RoomInventory() {
+
         inventory = new HashMap<>();
 
-        inventory.put("Single", 5);
-        inventory.put("Double", 3);
-        inventory.put("Suite", 2);
+        inventory.put("Single Room", 5);
+        inventory.put("Double Room", 3);
+        inventory.put("Suite Room", 2);
     }
 
-    int getAvailability(String roomType) {
-        return inventory.get(roomType);
+    public int getAvailability(String roomType) {
+        return inventory.getOrDefault(roomType, 0);
     }
 
-    void updateAvailability(String roomType, int count) {
-        inventory.put(roomType, count);
-    }
+    public void displayInventory() {
 
-    void displayInventory() {
         System.out.println("\n--- Current Inventory ---");
 
-        for(String room : inventory.keySet()){
-            System.out.println(room + " Rooms Available: " + inventory.get(room));
+        for (Map.Entry<String, Integer> entry : inventory.entrySet()) {
+            System.out.println(entry.getKey() + " : " + entry.getValue() + " rooms available");
         }
     }
 }
 
-public class BookMyStay {
+/**
+ * RoomSearchService handles read-only room search operations.
+ *
+ * @version 4.0
+ */
+class RoomSearchService {
 
-    public static void main(String[] args){
+    private RoomInventory inventory;
 
-        System.out.println("Welcome to BookMyStay");
-        System.out.println("Version: 1.0");
-        System.out.println("System initialized successfully.\n");
+    public RoomSearchService(RoomInventory inventory) {
+        this.inventory = inventory;
+    }
 
-        // Creating room objects
+    public void searchAvailableRooms(List<Room> rooms) {
+
+        System.out.println("\n--- Available Rooms ---");
+
+        for (Room room : rooms) {
+
+            int available = inventory.getAvailability(room.roomType);
+
+            if (available > 0) {
+
+                room.displayRoomDetails();
+                System.out.println("Available Rooms: " + available);
+                System.out.println("----------------------------");
+            }
+        }
+    }
+}
+
+/**
+ * Book My Stay Application
+ * Demonstrates Room Search and Availability Checking.
+ *
+ * @author Student
+ * @version 4.1
+ */
+public class UseCase4RoomSearch {
+
+    public static void main(String[] args) {
+
+        System.out.println("=====================================");
+        System.out.println("     Book My Stay - Version 4.1      ");
+        System.out.println("    Room Search & Availability       ");
+        System.out.println("=====================================");
+
+        // Initialize inventory
+        RoomInventory inventory = new RoomInventory();
+
+        // Create room objects
         Room single = new SingleRoom();
         Room doubleRoom = new DoubleRoom();
         Room suite = new SuiteRoom();
 
-        // Creating centralized inventory
-        RoomInventory inventory = new RoomInventory();
+        // Store rooms
+        List<Room> rooms = new ArrayList<>();
+        rooms.add(single);
+        rooms.add(doubleRoom);
+        rooms.add(suite);
 
-        System.out.println("----- Single Room -----");
-        single.displayDetails();
-        System.out.println("Available: " + inventory.getAvailability("Single"));
+        // Create search service
+        RoomSearchService searchService = new RoomSearchService(inventory);
 
-        System.out.println("\n----- Double Room -----");
-        doubleRoom.displayDetails();
-        System.out.println("Available: " + inventory.getAvailability("Double"));
+        // Perform search
+        searchService.searchAvailableRooms(rooms);
 
-        System.out.println("\n----- Suite Room -----");
-        suite.displayDetails();
-        System.out.println("Available: " + inventory.getAvailability("Suite"));
-
-        // Display all inventory
-        inventory.displayInventory();
-
-        System.out.println("\nApplication Terminated.");
+        System.out.println("\nSearch Completed Successfully.");
     }
 }
